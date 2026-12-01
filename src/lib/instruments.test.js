@@ -3,6 +3,7 @@ import {
   emptyStatus,
   gateAfter,
   gateBefore,
+  INSTRUMEN_DI_APLIKASI,
   leppinkItem,
   loadStatus,
   markDone,
@@ -20,22 +21,33 @@ function memoryStorage() {
   }
 }
 
-describe('urutan instrumen', () => {
+describe('mode uji coba (instrumen di kertas)', () => {
+  it('INSTRUMEN_DI_APLIKASI = false', () => {
+    expect(INSTRUMEN_DI_APLIKASI).toBe(false)
+  })
+
+  it('tanpa pretest, skala, atau posttest di aplikasi', () => {
+    expect(gateBefore(1, emptyStatus())).toBeNull()
+    for (let n = 1; n <= 5; n++) expect(gateAfter(n, emptyStatus())).toBeNull()
+  })
+})
+
+describe('urutan instrumen (bila dikerjakan di aplikasi)', () => {
   it('Pos 1 diawali pretest', () => {
-    expect(gateBefore(1, emptyStatus())).toBe('/tes/pre')
-    expect(gateBefore(1, { ...emptyStatus(), pre: true })).toBeNull()
-    expect(gateBefore(2, emptyStatus())).toBeNull()
+    expect(gateBefore(1, emptyStatus(), true)).toBe('/tes/pre')
+    expect(gateBefore(1, { ...emptyStatus(), pre: true }, true)).toBeNull()
+    expect(gateBefore(2, emptyStatus(), true)).toBeNull()
   })
 
   it('setelah pos: Leppink dulu, posttest hanya setelah Pos 5', () => {
     const s = emptyStatus()
-    expect(gateAfter(3, s)).toBe('/skala/3')
+    expect(gateAfter(3, s, true)).toBe('/skala/3')
     s.leppink[3] = true
-    expect(gateAfter(3, s)).toBeNull()
+    expect(gateAfter(3, s, true)).toBeNull()
     s.leppink[5] = true
-    expect(gateAfter(5, s)).toBe('/tes/post')
+    expect(gateAfter(5, s, true)).toBe('/tes/post')
     s.post = true
-    expect(gateAfter(5, s)).toBeNull()
+    expect(gateAfter(5, s, true)).toBeNull()
   })
 })
 

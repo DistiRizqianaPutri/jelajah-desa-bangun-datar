@@ -39,13 +39,20 @@ export function markDone(storage, code, what) {
   return s
 }
 
+// Mode uji coba: pretest, posttest, dan skala Leppink dikerjakan di kertas.
+// false → siswa langsung masuk Pos 1 dan setelah Tantangan langsung ke Hasil Pos.
+// Ubah ke true untuk penelitian utama (instrumen dikerjakan di aplikasi).
+export const INSTRUMEN_DI_APLIKASI = false
+
 /** Rute yang harus dikerjakan sebelum masuk pertemuan n, atau null. */
-export function gateBefore(n, status) {
+export function gateBefore(n, status, enabled = INSTRUMEN_DI_APLIKASI) {
+  if (!enabled) return null
   return n === 1 && !status.pre ? '/tes/pre' : null
 }
 
 /** Rute yang harus dikerjakan setelah pertemuan n selesai (sebelum Hasil Pos), atau null. */
-export function gateAfter(n, status) {
+export function gateAfter(n, status, enabled = INSTRUMEN_DI_APLIKASI) {
+  if (!enabled) return null
   if (!status.leppink[n]) return `/skala/${n}`
   if (n === 5 && !status.post) return '/tes/post'
   return null
