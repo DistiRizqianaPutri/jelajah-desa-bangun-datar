@@ -51,6 +51,22 @@ def test_missing_env_returns_none(env, monkeypatch, missing):
     assert tutor._ask_ai(MESSAGES) is None
 
 
+def test_logs_diagnosis_without_key(env, monkeypatch, capsys):
+    def denied(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b'{"error":{"message":"Invalid API Key"}}'))
+
+    monkeypatch.setattr(tutor.urllib.request, "urlopen", denied)
+    assert tutor._ask_ai(MESSAGES) is None
+    err = capsys.readouterr().err
+    assert "[tutor] GROQ_API_KEY terisi: True; GROQ_MODEL: 'model-uji'" in err
+    assert "[tutor] HTTPError 401: " in err and "Invalid API Key" in err
+    assert "kunci-uji" not in err
+
+    monkeypatch.setattr(tutor.urllib.request, "urlopen", lambda req, timeout: FakeResponse(b"{}"))
+    assert tutor._ask_ai(MESSAGES) is None
+    assert "[tutor] KeyError" in capsys.readouterr().err
+
+
 def test_rate_limit_falls_back(env, monkeypatch):
     def limited(req, timeout):
         raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, io.BytesIO(b"{}"))

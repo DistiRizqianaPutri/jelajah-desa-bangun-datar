@@ -36,6 +36,8 @@ MAX_BODY = 16000
 
 def _ask_ai(messages, max_tokens=120):
     key, model = os.environ.get("GROQ_API_KEY"), os.environ.get("GROQ_MODEL")
+    # Log diagnosis (Vercel → Logs). Isi kunci TIDAK PERNAH dicetak, hanya terisi/tidak.
+    _log(f"GROQ_API_KEY terisi: {bool(key)}; GROQ_MODEL: {model!r}")
     if not key or not model:
         return None
     body = {
@@ -56,8 +58,23 @@ def _ask_ai(messages, max_tokens=120):
         with urllib.request.urlopen(req, timeout=15) as res:
             data = json.loads(res.read().decode())
         return data["choices"][0]["message"]["content"]
-    except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError):
+    except urllib.error.HTTPError as err:
+        try:
+            detail = err.read().decode("utf-8", "replace")[:300]
+        except Exception:  # noqa: BLE001 — isi respons galat opsional untuk log
+            detail = ""
+        _log(f"HTTPError {err.code}: {detail}")
         return None
+    except (urllib.error.URLError, TimeoutError) as err:
+        _log(f"{type(err).__name__}: {err}")
+        return None
+    except Exception as err:  # noqa: BLE001 — galat apa pun → fallback, dicatat
+        _log(f"{type(err).__name__}: {err}")
+        return None
+
+
+def _log(message):
+    print(f"[tutor] {message}", file=sys.stderr, flush=True)
 
 
 def respond(raw_body):
