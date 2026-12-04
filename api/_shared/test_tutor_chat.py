@@ -111,14 +111,14 @@ def test_respond_chat_uses_chat_rules(monkeypatch):
 
     seen = {}
 
-    def fake(messages, max_tokens=120):
+    def fake(messages, max_tokens=0):
         seen["system"], seen["max_tokens"] = messages[0]["content"], max_tokens
         return "Sisi mana yang sejajar? Coba jumlahkan dulu. Lalu apa langkahmu? Kalimat keempat."
 
     monkeypatch.setattr(tutor, "_ask_ai", fake)
     status, body = tutor.respond(json.dumps(STEP).encode())
     assert status == 200 and body["reply"].count("?") == 2 and "keempat" not in body["reply"]
-    assert "Asisten Belajar" in seen["system"] and seen["max_tokens"] == 180
+    assert "Asisten Belajar" in seen["system"] and seen["max_tokens"] == 800
     # Mode lama tetap: tanpa "mode" → aturan tutor lama (butuh L2).
     status, _ = tutor.respond(json.dumps({**STEP, "mode": None, "hint_level": 1}).encode())
     assert status == 400

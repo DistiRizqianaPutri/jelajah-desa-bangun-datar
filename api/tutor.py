@@ -34,7 +34,11 @@ API_URL = "https://api.groq.com/openai/v1/chat/completions"
 MAX_BODY = 16000
 
 
-def _ask_ai(messages, max_tokens=120):
+TUTOR_MAX_TOKENS = 600  # model reasoning: token berpikir ikut terhitung
+CHAT_MAX_TOKENS = 800
+
+
+def _ask_ai(messages, max_tokens=TUTOR_MAX_TOKENS):
     key, model = os.environ.get("GROQ_API_KEY"), os.environ.get("GROQ_MODEL")
     # Log diagnosis (Vercel → Logs). Isi kunci TIDAK PERNAH dicetak, hanya terisi/tidak.
     _log(f"GROQ_API_KEY terisi: {bool(key)}; GROQ_MODEL: {model!r}")
@@ -46,6 +50,9 @@ def _ask_ai(messages, max_tokens=120):
         "max_tokens": max_tokens,
         "temperature": 0.3,
         "stream": False,
+        # openai/gpt-oss-120b (model reasoning): berpikir singkat, teks berpikir tidak ikut dikirim balik.
+        "reasoning_effort": "low",
+        "include_reasoning": False,
     }
     req = urllib.request.Request(
         API_URL,
@@ -57,7 +64,12 @@ def _ask_ai(messages, max_tokens=120):
     try:
         with urllib.request.urlopen(req, timeout=15) as res:
             data = json.loads(res.read().decode())
-        return data["choices"][0]["message"]["content"]
+        choice = data["choices"][0]
+        content = choice["message"].get("content")
+        if not (content or "").strip():
+            _log(f"isi jawaban kosong; finish_reason: {choice.get('finish_reason')!r}")
+            return None
+        return content
     except urllib.error.HTTPError as err:
         try:
             detail = err.read().decode("utf-8", "replace")[:300]
@@ -86,9 +98,9 @@ def respond(raw_body):
     except (TutorError, ValueError) as err:
         return 400, {"error": str(err), "fallback": True}
     if chat:
-        reply = finalize_chat(_ask_ai(build_chat_messages(payload), max_tokens=180), payload)
+        reply = finalize_chat(_ask_ai(build_chat_messages(payload), max_tokens=CHAT_MAX_TOKENS), payload)
     else:
-        reply = finalize(_ask_ai(build_messages(payload)), payload)
+        reply = finalize(_ask_ai(build_messages(payload), max_tokens=TUTOR_MAX_TOKENS), payload)
     return 200, ({"reply": reply} if reply else {"fallback": True})
 
 

@@ -35,13 +35,31 @@ def test_request_goes_to_groq(env, monkeypatch):
         return FakeResponse(json.dumps({"choices": [{"message": {"content": "Sisi mana yang sejajar?"}}]}).encode())
 
     monkeypatch.setattr(tutor.urllib.request, "urlopen", fake_urlopen)
-    assert tutor._ask_ai(MESSAGES, max_tokens=180) == "Sisi mana yang sejajar?"
+    assert tutor._ask_ai(MESSAGES, max_tokens=800) == "Sisi mana yang sejajar?"
     assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions"
     assert seen["headers"]["Authorization"] == "Bearer kunci-uji"
     assert seen["headers"]["User-agent"] == "GeoLangkah/1.0"
-    assert seen["body"]["model"] == "model-uji" and seen["body"]["max_tokens"] == 180
+    assert seen["body"]["model"] == "model-uji" and seen["body"]["max_tokens"] == 800
     assert seen["body"]["messages"] == MESSAGES
+    assert seen["body"]["reasoning_effort"] == "low" and seen["body"]["include_reasoning"] is False
     assert "thinking" not in seen["body"]
+
+
+def test_max_tokens_per_mode(monkeypatch):
+    seen = []
+    monkeypatch.setattr(tutor, "_ask_ai", lambda messages, max_tokens: seen.append(max_tokens))
+    chat = {"mode": "chat", "phase": "umum", "question": "Apa itu luas?", "used": 0}
+    old = {"phase": "latih", "question": "Kenapa?", "hint_level": 2, "asked": 0}
+    tutor.respond(json.dumps(chat).encode())
+    tutor.respond(json.dumps(old).encode())
+    assert seen == [800, 600]
+
+
+def test_empty_content_logged(env, monkeypatch, capsys):
+    empty = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+    monkeypatch.setattr(tutor.urllib.request, "urlopen", lambda req, timeout: FakeResponse(json.dumps(empty).encode()))
+    assert tutor._ask_ai(MESSAGES) is None
+    assert "[tutor] isi jawaban kosong; finish_reason: 'length'" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("missing", ["GROQ_API_KEY", "GROQ_MODEL"])
