@@ -10,7 +10,7 @@
 | Gambar interaktif | **SVG + Pointer Events** buatan sendiri | Tajam di semua layar, ringan, tanpa pustaka 3D/canvas |
 | State | `useState` / `useReducer` + 1 Context untuk sesi | Tidak perlu Redux/Zustand |
 | Database & login | **Supabase** (Postgres + Auth + Row Level Security) | Gratis untuk skala uji coba, ada RLS |
-| Fungsi server | **Python** — Vercel Serverless Functions (`api/*.py`) | `export.py` (CSV + ringkasan peneliti, P0) dan `tutor.py` (proxy DeepSeek, P1, kunci tetap rahasia). Ketentuan tugas: Python berjalan di aplikasi |
+| Fungsi server | **Python** — Vercel Serverless Functions (`api/*.py`) | `export.py` (CSV + ringkasan peneliti, P0) dan `tutor.py` (proxy Groq gratis, P1, kunci tetap rahasia). Ketentuan tugas: Python berjalan di aplikasi |
 | Analisis data | **Python** (pandas) — `analysis/` | Skor, N-gain, rata-rata Leppink |
 | Tes | **Vitest** (logika) + Playwright opsional (layar 360 × 640) | Logika matematika wajib dites |
 | Lint | **oxlint** (bawaan template Vite saat M1; satu paket, pengganti ESLint) — `npm run lint` | Diputuskan 26-11-2026 |
@@ -61,7 +61,7 @@ geolangkah/
 │   └── styles/index.css
 ├── api/
 │   ├── export.py              # (P0) CSV & ringkasan untuk peneliti
-│   ├── tutor.py               # (P1) proxy DeepSeek
+│   ├── tutor.py               # (P1) proxy Groq (gratis)
 │   └── _shared/scoring.py     # skor, N-gain, rata-rata IL/EL/GL (dipakai export.py & analysis/)
 ├── requirements.txt           # dependensi fungsi Python Vercel (pustaka standar; tanpa pandas)
 ├── analysis/
@@ -280,8 +280,8 @@ create table progress (
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=        # anon ATAU publishable key (sb_publishable_…); boleh di frontend (dilindungi RLS)
 VITE_STUDENT_EMAIL_DOMAIN=siswa.geolangkah.test   # domain email teknis akun siswa (palsu, tanpa kirim email)
-DEEPSEEK_API_KEY=              # HANYA di server (Vercel), jangan pakai awalan VITE_
-DEEPSEEK_MODEL=                # cek nama model terbaru di dokumentasi DeepSeek
+GROQ_API_KEY=                  # gsk_… dari console.groq.com (paket gratis). HANYA di server (Vercel), jangan pakai awalan VITE_
+GROQ_MODEL=                    # nama model obrolan dari console.groq.com → Models (bukan model reasoning)
 ```
 
 Kunci `service_role` Supabase **tidak pernah** ada di repo maupun di frontend.
@@ -298,7 +298,8 @@ Kunci `service_role` Supabase **tidak pernah** ada di repo maupun di frontend.
 ## 9. Tutor AI (P1) — `api/tutor.py`
 
 - `POST /api/tutor` menerima: `step_id`, `phase`, `title`, `prompt` (teks soal), `problem` (angka), `answer` (kunci, hanya untuk menyaring), `student_answer`, `hint_level`, `question`, `asked`. Kunci lain dibuang; **tidak** menerima kode/nama siswa.
-- Memanggil `https://api.deepseek.com/chat/completions` (format OpenAI); `DEEPSEEK_MODEL` dan `DEEPSEEK_API_KEY` hanya dari env Vercel. Kunci jawaban tidak dikirim ke model.
+- Memanggil **Groq** (paket gratis, tanpa kartu kredit) `https://api.groq.com/openai/v1/chat/completions` (format OpenAI); `GROQ_MODEL` dan `GROQ_API_KEY` hanya dari env Vercel. Kunci jawaban tidak dikirim ke model. Sebelumnya DeepSeek (berbayar) — diganti 04-12-2026 agar gratis.
+- Paket gratis Groq dibatasi per menit/hari per model (lihat *Limits* di console). Terlampaui → HTTP 429 → `{fallback: true}` (tanpa biaya). Satu kelas memakai satu kunci, jadi batas per menit bisa tercapai saat banyak siswa bertanya bersamaan.
 - *System prompt* tutor = mediator RMT (`RMT.md` §7): Bahasa Indonesia sederhana, maksimal 2 kalimat, menjawab dengan **pertanyaan pemantik** sesuai fase langkah (Kenali/Bangun/Latih), **tidak memberi jawaban akhir**, istilah sesuai `KONTEN.md`.
 - Penjaga: balasan dipotong ke 2 kalimat; bila memuat angka jawaban akhir → dibuang. Balasan `{reply}` atau `{fallback: true}` (env kosong, API gagal, bocor) → frontend menampilkan petunjuk L2.
 - Batas: 5 pertanyaan per soal (hitungan di `localStorage` `geolangkah:tutor:<stepId>`, server juga menolak `asked ≥ 5` / `hint_level < 2`). Inti di `api/_shared/tutor_core.py` (dites `pytest`), frontend `src/lib/tutor.js` + `components/hint/TutorPanel.jsx`.

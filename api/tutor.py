@@ -6,8 +6,9 @@ POST /api/tutor  body JSON: {step_id, phase, title, prompt, problem, answer, stu
 
 Mode "chat" (Asisten Belajar mengambang): body + {mode: "chat", used, history[≤6]}; phase boleh "umum".
 
-Memanggil https://api.deepseek.com (format OpenAI). Kunci & model hanya dari env server:
-DEEPSEEK_API_KEY, DEEPSEEK_MODEL. Tidak menerima/mengirim kode atau nama siswa.
+Memanggil Groq (paket gratis, format OpenAI). Kunci & model hanya dari env server:
+GROQ_API_KEY, GROQ_MODEL. Tidak menerima/mengirim kode atau nama siswa.
+Batas gratis terlampaui (HTTP 429) / galat lain → {"fallback": true}.
 """
 
 import json
@@ -29,12 +30,12 @@ from _shared.tutor_core import (  # noqa: E402
     validate_chat,
 )
 
-API_URL = "https://api.deepseek.com/chat/completions"
+API_URL = "https://api.groq.com/openai/v1/chat/completions"
 MAX_BODY = 16000
 
 
-def _ask_deepseek(messages, max_tokens=120):
-    key, model = os.environ.get("DEEPSEEK_API_KEY"), os.environ.get("DEEPSEEK_MODEL")
+def _ask_ai(messages, max_tokens=120):
+    key, model = os.environ.get("GROQ_API_KEY"), os.environ.get("GROQ_MODEL")
     if not key or not model:
         return None
     body = {
@@ -43,13 +44,13 @@ def _ask_deepseek(messages, max_tokens=120):
         "max_tokens": max_tokens,
         "temperature": 0.3,
         "stream": False,
-        "thinking": {"type": "disabled"},
     }
     req = urllib.request.Request(
         API_URL,
         method="POST",
         data=json.dumps(body).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        # User-Agent eksplisit: sebagian server menolak agen bawaan "Python-urllib".
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "GeoLangkah/1.0"},
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as res:
@@ -68,9 +69,9 @@ def respond(raw_body):
     except (TutorError, ValueError) as err:
         return 400, {"error": str(err), "fallback": True}
     if chat:
-        reply = finalize_chat(_ask_deepseek(build_chat_messages(payload), max_tokens=180), payload)
+        reply = finalize_chat(_ask_ai(build_chat_messages(payload), max_tokens=180), payload)
     else:
-        reply = finalize(_ask_deepseek(build_messages(payload)), payload)
+        reply = finalize(_ask_ai(build_messages(payload)), payload)
     return 200, ({"reply": reply} if reply else {"fallback": True})
 
 

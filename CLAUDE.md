@@ -41,9 +41,9 @@ Aplikasi web *mobile-first* (Chrome Android) untuk belajar **keliling & luas per
 - Gambar: SVG + Pointer Events, `touch-action: none` di area seret.
 
 ## Privasi & keamanan
-- Siswa masuk dengan **Nama lengkap + Kelas** (VII/VIII/IX) lewat Supabase anonymous sign-in. Nama & kelas **boleh disimpan** di tabel `students` (RLS: siswa hanya baris sendiri, peneliti membaca semua) dan tampil di halaman peneliti. Nama **tidak pernah** dikirim ke AI (DeepSeek), tidak ditulis di log/`step_logs`, dan tidak masuk CSV ekspor. Akun lama berkode (S001, T01) tetap berlaku; `code` boleh kosong.
+- Siswa masuk dengan **Nama lengkap + Kelas** (VII/VIII/IX) lewat Supabase anonymous sign-in. Nama & kelas **boleh disimpan** di tabel `students` (RLS: siswa hanya baris sendiri, peneliti membaca semua) dan tampil di halaman peneliti. Nama **tidak pernah** dikirim ke AI (Groq), tidak ditulis di log/`step_logs`, dan tidak masuk CSV ekspor. Akun lama berkode (S001, T01) tetap berlaku; `code` boleh kosong.
 - Jangan menulis nama siswa/sekolah asli di kode, data contoh, tes, atau prompt AI.
-- Rahasia (`DEEPSEEK_API_KEY`, Supabase `service_role`) hanya di server/Vercel, tidak pernah berawalan `VITE_`. RLS aktif di semua tabel.
+- Rahasia (`GROQ_API_KEY`, Supabase `service_role`) hanya di server/Vercel, tidak pernah berawalan `VITE_`. RLS aktif di semua tabel.
 
 ## Gaya kode
 - React + Vite (JSX), Tailwind v4 (token di `@theme`, tanpa `tailwind.config.js`). Nama variabel/fungsi/file dalam bahasa Inggris; teks UI dan komentar dalam Bahasa Indonesia.

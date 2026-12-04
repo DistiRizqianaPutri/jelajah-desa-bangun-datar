@@ -63,7 +63,7 @@ Prioritas: **P0** = wajib ada untuk uji coba · **P1** = sebaiknya ada · **P2**
 | F-13 | **Skala Leppink** (10 butir, skala 0–10) di akhir setiap pertemuan; teks butir dari peneliti | M-02 | P0 |
 | F-14 | **Halaman peneliti**: progres per siswa, isi skor butir uraian, **ekspor CSV & ringkasan** (skor, N-gain, rata-rata IL/EL/GL per pertemuan) dari fungsi server **Python** `api/export.py`; skrip `analysis/` memakai modul hitung yang sama | M-04, ketentuan tugas (Python) | P0 |
 | F-15 | **Pasang ke layar utama (PWA)** & materi tetap terbuka saat offline | Konteks sinyal | P1 |
-| F-16 | **Tutor AI** (DeepSeek) — hanya muncul setelah petunjuk L2 dibuka, menjawab dengan pertanyaan pemantik, tidak memberi jawaban akhir | Ketentuan tugas | P1 |
+| F-16 | **Tutor AI** (Groq, paket gratis; sebelumnya DeepSeek) — hanya muncul setelah petunjuk L2 dibuka, menjawab dengan pertanyaan pemantik, tidak memberi jawaban akhir | Ketentuan tugas | P1 |
 | F-16b | **Asisten Belajar "Tanya AI"** — tombol mengambang di Peta, Pertemuan, Hasil; chat mediator RMT (≤ 3 kalimat, pertanyaan pemantik, bantuan makin konkret bila siswa kesulitan, tanpa jawaban akhir); 20 pertanyaan/hari | Revisi dosen: AI harus terlihat jelas | P1 |
 | F-17 | **Tema petualangan**: layar Pembuka dengan ilustrasi orisinal & sapaan, **Peta Petualangan** 5 pos, nama panggilan opsional yang hanya disimpan di HP | Motivasi ("bikin malas"), acuan gaya | P0 (peta & pembuka), P1 (ilustrasi final) |
 | F-18 | **Tantangan Pos** (3 soal tanpa contoh di akhir tiap pertemuan) + layar **Hasil Pos** (skor & jumlah petunjuk) | R-08, M-03 | P0 |
@@ -111,7 +111,7 @@ Semua asumsi **dikonfirmasi pengembang pada 26 November 2026** (Milestone 0).
 |---|---|---|
 | A-1 | Stack: React (Vite) + Tailwind + Supabase. **Python wajib berjalan di aplikasi** sebagai fungsi server Vercel (`api/export.py` P0, `api/tutor.py` P1) dan dipakai di `analysis/` | Dikonfirmasi |
 | A-2 | Alur pembelajaran memakai 3 fase *Rigorous Mathematical Thinking* (Kinard & Kozulin), tampil sebagai "Kenali → Bangun → Latih" | Dikonfirmasi |
-| A-3 | Tutor AI (DeepSeek) **P1** (milestone M8) | Diubah (sebelumnya P2) |
+| A-3 | Tutor AI **P1** (milestone M8); penyedia Groq paket gratis (04-12-2026, sebelumnya DeepSeek) | Diubah (sebelumnya P2) |
 | A-4 | Akun siswa dibuat peneliti; siswa masuk dengan Kode + PIN 6 digit | Dikonfirmasi |
 | A-5 | Butir pretest/posttest (4 butir **uraian**, skor manual oleh peneliti), teks skala Leppink, **dan label ujung skalanya** disediakan peneliti, **tidak dibuat AI** | Dikonfirmasi (wajib) |
 | A-6 | Nama aplikasi "GeoLangkah"; judul tema "Jelajah Desa Bangun Datar" | Dikonfirmasi |

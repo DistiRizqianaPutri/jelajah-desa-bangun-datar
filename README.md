@@ -31,7 +31,7 @@ Salin `.env.example` menjadi `.env` lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPAB
 
 ## Tutor AI
 
-Dua pintu ke AI (DeepSeek), keduanya lewat fungsi server `api/tutor.py` (inti `api/_shared/tutor_core.py`):
+Dua pintu ke AI (**Groq**, paket gratis), keduanya lewat fungsi server `api/tutor.py` (inti `api/_shared/tutor_core.py`):
 
 - **Tanya Tutor** — muncul di soal setelah petunjuk tingkat 2 dibuka; maks. 5 pertanyaan per soal.
 - **🤖 Tanya AI (Asisten Belajar)** — tombol mengambang di kanan bawah Peta, Pertemuan, dan Hasil Pos
@@ -44,9 +44,18 @@ diakhiri pertanyaan pemantik, tidak pernah menyebut jawaban akhir, menolak sopan
 sudah bertanya ≥ 2 kali di langkah yang sama atau petunjuk ≥ tingkat 2, bantuan menjadi langkah kecil yang lebih
 konkret. Server memotong kalimat dan membuang balasan yang memuat angka jawaban akhir.
 
-Variabel server (Vercel): `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` (mode *thinking* dimatikan). Nama dan kelas siswa
-tidak pernah dikirim ke AI. Tanpa kunci, aplikasi tetap berjalan dan menampilkan pesan cadangan.
+Nama dan kelas siswa tidak pernah dikirim ke AI. Tanpa kunci, atau bila batas gratis terlampaui (HTTP 429),
+aplikasi tetap berjalan dan menampilkan pesan cadangan — tidak ada biaya.
 Tes: `pytest analysis api/_shared` (Windows: `py -m pytest …`).
+
+### Menyiapkan Groq (gratis, tanpa kartu kredit)
+
+1. Daftar di <https://console.groq.com> → **API Keys** → *Create API Key* (diawali `gsk_`). Simpan, jangan dibagikan.
+2. Buka **Models** di console, pilih model obrolan biasa (bukan *reasoning*), salin namanya persis.
+   Cek batas gratisnya di **Settings → Limits**.
+3. Vercel → Settings → Environment Variables: `GROQ_API_KEY` dan `GROQ_MODEL` (tanpa awalan `VITE_`) → *Redeploy*.
+4. Uji: buka aplikasi, tekan **🤖 Tanya AI**, kirim pertanyaan. Bila muncul "Asisten sedang tidak bisa
+   dihubungi", periksa kedua variabel di atas dan *log* fungsi `api/tutor` di Vercel.
 
 ## Dokumen
 
@@ -54,5 +63,5 @@ Rancangan lengkap ada di [`docs/`](docs/): PRD, RISET, DESIGN, KONTEN, ARSITEKTU
 
 ## Keamanan
 
-Rahasia (`DEEPSEEK_API_KEY`, Supabase `service_role`) hanya disimpan di pengaturan Vercel, tidak pernah di repo
+Rahasia (`GROQ_API_KEY`, Supabase `service_role`) hanya disimpan di pengaturan Vercel, tidak pernah di repo
 dan tidak pernah berawalan `VITE_`. File `.env` diabaikan git.

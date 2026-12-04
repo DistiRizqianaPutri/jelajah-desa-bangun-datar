@@ -100,7 +100,7 @@ def test_finalize_chat():
 def test_respond_chat_without_key_falls_back(monkeypatch):
     from api import tutor
 
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert tutor.respond(json.dumps(STEP).encode()) == (200, {"fallback": True})
     status, body = tutor.respond(json.dumps({**STEP, "used": CHAT_MAX_PER_DAY}).encode())
     assert status == 400 and body["fallback"] is True
@@ -115,7 +115,7 @@ def test_respond_chat_uses_chat_rules(monkeypatch):
         seen["system"], seen["max_tokens"] = messages[0]["content"], max_tokens
         return "Sisi mana yang sejajar? Coba jumlahkan dulu. Lalu apa langkahmu? Kalimat keempat."
 
-    monkeypatch.setattr(tutor, "_ask_deepseek", fake)
+    monkeypatch.setattr(tutor, "_ask_ai", fake)
     status, body = tutor.respond(json.dumps(STEP).encode())
     assert status == 200 and body["reply"].count("?") == 2 and "keempat" not in body["reply"]
     assert "Asisten Belajar" in seen["system"] and seen["max_tokens"] == 180

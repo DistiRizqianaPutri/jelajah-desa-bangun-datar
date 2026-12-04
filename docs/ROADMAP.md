@@ -140,6 +140,8 @@ Legenda: ☐ belum · ☑ selesai
 
 *Revisi dosen 04-12-2026 — "Tanya AI" (Asisten Belajar mengambang, `ARSITEKTUR.md` §9.1):* tombol di Peta/Pertemuan/Hasil, `/api/tutor` mode `chat`, tingkat bantuan sesuai kesulitan, 20 pertanyaan/hari. 625 tes Vitest lulus, lint bersih, build sukses; `pytest analysis api/_shared` 42 lulus. `deepseek` tidak ada di `dist/`. **Belum diuji (setelah deploy):** percobaan chat nyata dengan kunci di Vercel; cek tampilan 360 × 640 di HP.
 
+*04-12-2026 — penyedia AI diganti DeepSeek → **Groq** (paket gratis):* `api/tutor.py` memanggil `api.groq.com/openai/v1` dengan `GROQ_API_KEY`/`GROQ_MODEL`, tanpa parameter `thinking`, header `User-Agent` eksplisit; 429/galat → `fallback`. `pytest analysis api/_shared` 46 lulus (+4 tes Groq tanpa jaringan), 625 tes Vitest lulus, lint bersih, build sukses; `groq`/`gsk_` tidak ada di `dist/`. **Belum diuji (setelah deploy):** chat nyata dengan kunci Groq di Vercel; perilaku saat banyak siswa bertanya bersamaan (batas per menit).
+
 ## M9 — PWA & penghalusan tema *(P1)*
 - [ ] Font Nunito (400 & 800) di-*host* sendiri; ilustrasi pembuka orisinal (SVG ≤ 30 KB) — `DESIGN.md` §2.5
 - [ ] (P2) Tombol musik: hanya di layar luar, mati secara bawaan

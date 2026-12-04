@@ -79,7 +79,7 @@ def _step_context(p):
 
 
 def build_messages(p):
-    """Pesan format OpenAI untuk DeepSeek. Jawaban kunci tidak dikirim ke model."""
+    """Pesan format OpenAI untuk model AI (Groq). Jawaban kunci tidak dikirim ke model."""
     return [
         {"role": "system", "content": f"{SYSTEM_PROMPT}\n{PHASE_GUIDE[p['phase']]}"},
         {"role": "user", "content": f"{_step_context(p)}\n\nPertanyaan siswa: {_text(p.get('question'))}"},
