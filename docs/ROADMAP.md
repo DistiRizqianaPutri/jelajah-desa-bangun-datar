@@ -138,6 +138,8 @@ Legenda: ☐ belum · ☑ selesai
 **Cek selesai:** tutor tidak pernah menyebut jawaban akhir pada 10 percobaan uji; kunci API tidak terlihat di *bundle* frontend.
 *Selesai 27-11-2026 (kode):* 612 tes Vitest lulus (tes `tutor.js`, tombol tutor hanya setelah L2, label fase), lint bersih, build sukses; `pytest analysis api/_shared` 26 lulus (validasi, prompt per fase, kunci asing dibuang, penyaring angka jawaban, potong 2 kalimat). `deepseek` dan halaman `/lab` tidak ada di `dist/`. **Belum diuji (setelah deploy):** 10 percobaan tutor nyata dengan kunci di Vercel.
 
+*Revisi dosen 04-12-2026 — "Tanya AI" (Asisten Belajar mengambang, `ARSITEKTUR.md` §9.1):* tombol di Peta/Pertemuan/Hasil, `/api/tutor` mode `chat`, tingkat bantuan sesuai kesulitan, 20 pertanyaan/hari. 625 tes Vitest lulus, lint bersih, build sukses; `pytest analysis api/_shared` 42 lulus. `deepseek` tidak ada di `dist/`. **Belum diuji (setelah deploy):** percobaan chat nyata dengan kunci di Vercel; cek tampilan 360 × 640 di HP.
+
 ## M9 — PWA & penghalusan tema *(P1)*
 - [ ] Font Nunito (400 & 800) di-*host* sendiri; ilustrasi pembuka orisinal (SVG ≤ 30 KB) — `DESIGN.md` §2.5
 - [ ] (P2) Tombol musik: hanya di layar luar, mati secara bawaan

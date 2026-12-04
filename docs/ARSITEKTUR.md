@@ -303,6 +303,13 @@ Kunci `service_role` Supabase **tidak pernah** ada di repo maupun di frontend.
 - Penjaga: balasan dipotong ke 2 kalimat; bila memuat angka jawaban akhir → dibuang. Balasan `{reply}` atau `{fallback: true}` (env kosong, API gagal, bocor) → frontend menampilkan petunjuk L2.
 - Batas: 5 pertanyaan per soal (hitungan di `localStorage` `geolangkah:tutor:<stepId>`, server juga menolak `asked ≥ 5` / `hint_level < 2`). Inti di `api/_shared/tutor_core.py` (dites `pytest`), frontend `src/lib/tutor.js` + `components/hint/TutorPanel.jsx`.
 
+### 9.1 Mode `chat` — Asisten Belajar mengambang ("Tanya AI", revisi dosen)
+- Tombol mengambang "🤖 Tanya AI" di `/peta`, `/pertemuan/:n`, `/hasil/:n` (tidak di halaman masuk dan `/peneliti`), membuka panel "Asisten Belajar". Komponen `components/assistant/AssistantButton.jsx` + `AssistantPanel.jsx`, logika murni `src/lib/assistant.js`.
+- Endpoint sama (`POST /api/tutor`) dengan `mode: "chat"` + `used` (jumlah tanya hari ini) + `history` (≤ 6 pesan terakhir, `role` user/assistant, ≤ 300 karakter). Di pertemuan: isi langkah seperti tutor lama (`asked` = jumlah tanya di langkah ini); di peta/hasil: `phase: "umum"` tanpa data langkah. Tanpa syarat petunjuk L2. Nama, kelas, kode tidak pernah dikirim (kunci asing dibuang server).
+- *System prompt* chat: mediator RMT sesuai fase, ≤ 3 kalimat pendek, diakhiri satu pertanyaan pemantik, tidak pernah menyebut jawaban/hasil akhir, menolak sopan di luar materi. **Tingkat bantuan** (cognitive load): `asked < 2` dan petunjuk < L2 → pertanyaan pemantik saja; `asked ≥ 2` atau petunjuk ≥ L2 → satu langkah kecil yang konkret (mis. bagian rumus yang perlu diisi), tetap tanpa hasil akhir.
+- Penjaga: `trim_sentences(…, 3)` + `leaks_answer`; `max_tokens` 180. Gagal/bocor → `{fallback: true}` → panel menampilkan pesan ramah.
+- Batas: 20 pertanyaan per siswa per hari, `localStorage` `geolangkah:chat:<userId>:<YYYY-MM-DD>`; server menolak `used ≥ 20`.
+
 ## 10. Analisis data (`analysis/process_data.py`)
 
 Masukan: CSV dari halaman peneliti (`step_logs.csv`, `test_answers.csv`, `leppink.csv`). Rumus skor/N-gain/rata-rata diimpor dari `api/_shared/scoring.py` (sama dengan `api/export.py`). Keluaran:

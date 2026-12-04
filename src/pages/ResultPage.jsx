@@ -1,4 +1,5 @@
 import { Navigate, useNavigate, useParams } from 'react-router'
+import AssistantButton from '../components/assistant/AssistantButton.jsx'
 import PrimaryButton from '../components/ui/PrimaryButton.jsx'
 import useInstrumentStatus from '../components/ui/useInstrumentStatus.js'
 import useSession from '../components/ui/useSession.js'
@@ -27,7 +28,7 @@ export default function ResultPage() {
   const { correct, total, hintsUsed } = challengeSummary(steps, progress.records)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-4">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-4 pb-24">
       <h1 className="text-center text-step-title font-extrabold text-heading">Pos {n} selesai! 🎉</h1>
       <section className="space-y-1 rounded-card border border-surface-border bg-surface p-4">
         <p className="font-extrabold">
@@ -44,6 +45,7 @@ export default function ResultPage() {
         ))}
       </section>
       <PrimaryButton onClick={() => navigate('/peta')}>Kembali ke Peta 🗺️</PrimaryButton>
+      <AssistantButton />
     </main>
   )
 }

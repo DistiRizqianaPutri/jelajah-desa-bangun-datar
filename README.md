@@ -29,6 +29,25 @@ Salin `.env.example` menjadi `.env` lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPAB
    `insert into students (id, code) select id, 'S01' from auth.users where email = 's01@siswa.geolangkah.test';`
 4. Vercel → Settings → Environment Variables: tiga variabel `VITE_*` yang sama → *Redeploy*.
 
+## Tutor AI
+
+Dua pintu ke AI (DeepSeek), keduanya lewat fungsi server `api/tutor.py` (inti `api/_shared/tutor_core.py`):
+
+- **Tanya Tutor** — muncul di soal setelah petunjuk tingkat 2 dibuka; maks. 5 pertanyaan per soal.
+- **🤖 Tanya AI (Asisten Belajar)** — tombol mengambang di kanan bawah Peta, Pertemuan, dan Hasil Pos
+  (tidak di halaman masuk dan `/peneliti`). Membuka panel chat; mengirim `mode: "chat"`, konteks langkah
+  yang sedang dikerjakan (tanpa jawaban kunci) atau mode umum di Peta/Hasil, dan ≤ 6 pesan terakhir.
+  Maks. 20 pertanyaan per siswa per hari (hitungan di `localStorage`).
+
+Aturan AI: mediator RMT sesuai fase (Kenali, Bangun, Latih), bahasa sederhana, ≤ 3 kalimat (tutor lama ≤ 2),
+diakhiri pertanyaan pemantik, tidak pernah menyebut jawaban akhir, menolak sopan di luar materi. Bila siswa
+sudah bertanya ≥ 2 kali di langkah yang sama atau petunjuk ≥ tingkat 2, bantuan menjadi langkah kecil yang lebih
+konkret. Server memotong kalimat dan membuang balasan yang memuat angka jawaban akhir.
+
+Variabel server (Vercel): `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` (mode *thinking* dimatikan). Nama dan kelas siswa
+tidak pernah dikirim ke AI. Tanpa kunci, aplikasi tetap berjalan dan menampilkan pesan cadangan.
+Tes: `pytest analysis api/_shared` (Windows: `py -m pytest …`).
+
 ## Dokumen
 
 Rancangan lengkap ada di [`docs/`](docs/): PRD, RISET, DESIGN, KONTEN, ARSITEKTUR, ROADMAP.

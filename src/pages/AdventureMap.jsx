@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import MEETINGS from '../content/meetings.js'
 import stations from '../content/stations.json'
+import AssistantButton from '../components/assistant/AssistantButton.jsx'
 import TextButton from '../components/ui/TextButton.jsx'
 import useServerProgress from '../components/ui/useServerProgress.js'
 import useSession from '../components/ui/useSession.js'
@@ -22,7 +23,7 @@ export default function AdventureMap() {
   const current = done.findIndex((d) => !d)
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md space-y-4 p-4">
+    <main className="mx-auto min-h-dvh max-w-md space-y-4 p-4 pb-24">
       <header>
         <p className="text-step-title font-extrabold text-heading">Halo, {nickname ?? code}! 👋</p>
         <p className="text-text-muted">Jelajah Desa Bangun Datar</p>
@@ -72,6 +73,7 @@ export default function AdventureMap() {
       </ol>
 
       <TextButton onClick={signOut}>Keluar ({nickname ?? code})</TextButton>
+      <AssistantButton />
     </main>
   )
 }

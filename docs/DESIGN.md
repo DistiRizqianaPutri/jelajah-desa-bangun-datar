@@ -264,7 +264,7 @@ Nama panggilan **hanya disimpan di HP itu** (`localStorage`) untuk sapaan, tidak
 - Lebih dari satu gambar dalam satu layar.
 - Legenda warna terpisah dari gambar.
 - Timer, hitung mundur, papan peringkat, poin/bintang/lencana, konfeti.
-- Ilustrasi, maskot, emoji (termasuk sebagai ikon), dan musik **di layar dalam** (lihat §2.5). Ikon fungsi berupa SVG garis sederhana (petunjuk, rumus, kembali) **diperbolehkan**.
+- Ilustrasi, maskot, emoji (termasuk sebagai ikon), dan musik **di layar dalam** (lihat §2.5). Ikon fungsi berupa SVG garis sederhana (petunjuk, rumus, kembali) **diperbolehkan**. **Pengecualian (revisi dosen):** tombol mengambang "🤖 Tanya AI" (kanan bawah, ≥ 48 px, emoji `aria-hidden`) boleh tampil di layar dalam agar AI terlihat jelas. Di Pertemuan tombol dinaikkan di atas bar Lanjut; panel "Asisten Belajar" hanya terbuka setelah tombol ditekan (lebar penuh di HP, bisa ditutup).
 - Paragraf > 3 kalimat; teks berjalan; *carousel* otomatis.
 - Pop-up yang menutup gambar saat siswa sedang mengerjakan.
 

@@ -34,6 +34,8 @@ Label fase tampil kecil di atas setiap layar langkah (`src/content/phases.json`)
 
 **Tutor AI** (setelah petunjuk L2 dibuka; maks. 5 pertanyaan per soal): Kenali → arahkan pengamatan/label; Bangun → ajak menemukan pola; Latih/Tantangan → ajak memakai alat dan mengecek kewajaran. Maksimal 2 kalimat, selalu bertanya, tidak pernah menyebut jawaban akhir.
 
+**Asisten Belajar "Tanya AI"** (tombol mengambang, selalu tersedia; maks. 20 pertanyaan per hari): aturan fase sama; di Peta/Hasil memakai mode umum (keliling & luas persegi panjang dan trapesium). Maksimal 3 kalimat pendek, diakhiri satu pertanyaan pemantik, tidak pernah menyebut jawaban/hasil akhir, menolak sopan pertanyaan di luar materi. Pertanyaan ke-1–2 di satu langkah → cukup pertanyaan pemantik; ke-3 dst. atau petunjuk ≥ L2 → satu langkah kecil yang konkret (mis. bagian rumus yang perlu diisi).
+
 **Aturan langkah memudar** (kotak kosong ▢ pada rumus):
 - **Memudar 1:** satu angka yang dimasukkan ke rumus dikosongkan.
 - **Memudar 2:** dua angka dikosongkan, atau satu angka + hasilnya.

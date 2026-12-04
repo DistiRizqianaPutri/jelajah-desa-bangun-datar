@@ -64,6 +64,7 @@ Prioritas: **P0** = wajib ada untuk uji coba · **P1** = sebaiknya ada · **P2**
 | F-14 | **Halaman peneliti**: progres per siswa, isi skor butir uraian, **ekspor CSV & ringkasan** (skor, N-gain, rata-rata IL/EL/GL per pertemuan) dari fungsi server **Python** `api/export.py`; skrip `analysis/` memakai modul hitung yang sama | M-04, ketentuan tugas (Python) | P0 |
 | F-15 | **Pasang ke layar utama (PWA)** & materi tetap terbuka saat offline | Konteks sinyal | P1 |
 | F-16 | **Tutor AI** (DeepSeek) — hanya muncul setelah petunjuk L2 dibuka, menjawab dengan pertanyaan pemantik, tidak memberi jawaban akhir | Ketentuan tugas | P1 |
+| F-16b | **Asisten Belajar "Tanya AI"** — tombol mengambang di Peta, Pertemuan, Hasil; chat mediator RMT (≤ 3 kalimat, pertanyaan pemantik, bantuan makin konkret bila siswa kesulitan, tanpa jawaban akhir); 20 pertanyaan/hari | Revisi dosen: AI harus terlihat jelas | P1 |
 | F-17 | **Tema petualangan**: layar Pembuka dengan ilustrasi orisinal & sapaan, **Peta Petualangan** 5 pos, nama panggilan opsional yang hanya disimpan di HP | Motivasi ("bikin malas"), acuan gaya | P0 (peta & pembuka), P1 (ilustrasi final) |
 | F-18 | **Tantangan Pos** (3 soal tanpa contoh di akhir tiap pertemuan) + layar **Hasil Pos** (skor & jumlah petunjuk) | R-08, M-03 | P0 |
 | F-19 | **Musik latar** — tombol 🎵 hanya di layar luar, mati secara bawaan | Acuan gaya | P2 |

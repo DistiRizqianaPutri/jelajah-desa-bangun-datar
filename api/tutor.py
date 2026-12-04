@@ -4,6 +4,8 @@ POST /api/tutor  body JSON: {step_id, phase, title, prompt, problem, answer, stu
                              hint_level, question, asked}
 -> {"reply": "..."} atau {"fallback": true} (frontend lalu menampilkan petunjuk L2).
 
+Mode "chat" (Asisten Belajar mengambang): body + {mode: "chat", used, history[≤6]}; phase boleh "umum".
+
 Memanggil https://api.deepseek.com (format OpenAI). Kunci & model hanya dari env server:
 DEEPSEEK_API_KEY, DEEPSEEK_MODEL. Tidak menerima/mengirim kode atau nama siswa.
 """
@@ -17,20 +19,37 @@ from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from _shared.tutor_core import TutorError, build_messages, finalize, validate  # noqa: E402
+from _shared.tutor_core import (  # noqa: E402
+    TutorError,
+    build_chat_messages,
+    build_messages,
+    finalize,
+    finalize_chat,
+    validate,
+    validate_chat,
+)
 
 API_URL = "https://api.deepseek.com/chat/completions"
-MAX_BODY = 8000
+MAX_BODY = 16000
 
 
-def _ask_deepseek(messages):
+def _ask_deepseek(messages, max_tokens=120):
     key, model = os.environ.get("DEEPSEEK_API_KEY"), os.environ.get("DEEPSEEK_MODEL")
     if not key or not model:
         return None
+    body = {
+        "model": model,
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": 0.3,
+        "stream": False,
+        "thinking": {"type": "disabled"},
+    }
     req = urllib.request.Request(
         API_URL,
         method="POST",
-data=json.dumps({"model": model, "messages": messages, "max_tokens": 120, "temperature": 0.3, "stream": False, "thinking": {"type": "disabled"}}).encode(),        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as res:
@@ -43,10 +62,15 @@ data=json.dumps({"model": model, "messages": messages, "max_tokens": 120, "tempe
 def respond(raw_body):
     """(status, dict) — dipisah dari HTTP agar mudah dibaca."""
     try:
-        payload = validate(json.loads(raw_body or b"null"))
+        raw = json.loads(raw_body or b"null")
+        chat = isinstance(raw, dict) and raw.get("mode") == "chat"
+        payload = validate_chat(raw) if chat else validate(raw)
     except (TutorError, ValueError) as err:
         return 400, {"error": str(err), "fallback": True}
-    reply = finalize(_ask_deepseek(build_messages(payload)), payload)
+    if chat:
+        reply = finalize_chat(_ask_deepseek(build_chat_messages(payload), max_tokens=180), payload)
+    else:
+        reply = finalize(_ask_deepseek(build_messages(payload)), payload)
     return 200, ({"reply": reply} if reply else {"fallback": True})
 
 
