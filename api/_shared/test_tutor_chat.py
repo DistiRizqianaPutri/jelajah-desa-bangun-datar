@@ -85,6 +85,8 @@ def test_system_rules():
     system = system_of(STEP)
     assert "3 kalimat" in system and "JANGAN PERNAH" in system and "tolak dengan sopan" in system
     assert "kewajaran" in system  # panduan fase Latih
+    assert "Rigorous Mathematical Thinking" in system and "Rich" not in system
+    assert "Teorema Pythagoras" in system and "satuan panjang dan luas" in system
 
 
 def test_finalize_chat():
